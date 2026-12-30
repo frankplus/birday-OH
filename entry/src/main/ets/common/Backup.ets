@@ -82,12 +82,12 @@ export function parseBackup(text: string): Event[] | BackupResult {
   return out;
 }
 
-export function writeText(path: string, text: string): void {
-  const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+export async function writeText(path: string, text: string): Promise<void> {
+  const file: fileIo.File = await fileIo.open(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
   try {
-    fileIo.writeSync(file.fd, text);
+    await fileIo.write(file.fd, text);
   } finally {
-    fileIo.closeSync(file);
+    await fileIo.close(file);
   }
 }
 
@@ -116,7 +116,7 @@ export async function exportBackup(context: common.Context): Promise<BackupResul
     if (uris.length === 0) {
       return BackupResult.CANCELLED;
     }
-    writeText(uris[0], serializeBackup(events));
+    await writeText(uris[0], serializeBackup(events));
     return BackupResult.DONE;
   } catch (e) {
     hilog.error(0x0001, TAG, 'export failed: %{public}s', JSON.stringify(e));
@@ -158,7 +158,7 @@ export async function autoExport(context: common.Context): Promise<void> {
   try {
     const events = await EventStore.getInstance().list();
     if (events.length > 0) {
-      writeText(`${context.filesDir}/${AUTO_FILE}`, serializeBackup(events));
+      await writeText(`${context.filesDir}/${AUTO_FILE}`, serializeBackup(events));
     }
   } catch (e) {
     hilog.error(0x0001, TAG, 'auto export failed: %{public}s', JSON.stringify(e));

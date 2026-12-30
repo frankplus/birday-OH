@@ -161,20 +161,23 @@ export struct FavoritesPage {
   @Builder
   favoriteList() {
     List() {
-      ForEach(this.items, (item: FavItem) => {
-        ListItem() {
-          FavoriteRowView({
-            index: item.index,
-            name: item.name,
-            date: item.date,
-            years: item.years,
-            countdown: item.countdown,
-            onOpen: () => {
-              this.pathStack.pushPathByName('Details', `${item.id}`);
-            }
-          })
-        }
-      }, (item: FavItem) => item.key)
+      Repeat<FavItem>(this.items)
+        .each((ri: RepeatItem<FavItem>) => {
+          ListItem() {
+            FavoriteRowView({
+              index: ri.item.index,
+              name: ri.item.name,
+              date: ri.item.date,
+              years: ri.item.years,
+              countdown: ri.item.countdown,
+              onOpen: () => {
+                this.pathStack.pushPathByName('Details', `${ri.item.id}`);
+              }
+            })
+          }
+        })
+        .key((item: FavItem) => item.key)
+        .virtualScroll()
     }
     .id('favorite_list')
     .width('100%')

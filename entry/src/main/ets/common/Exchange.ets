@@ -155,7 +155,7 @@ export async function exportEvents(context: common.Context, format: ExchangeForm
     if (uris.length === 0) {
       return BackupResult.CANCELLED;
     }
-    writeText(uris[0], format === ExchangeFormat.CSV ? toCsv(events) : toJson(events));
+    await writeText(uris[0], format === ExchangeFormat.CSV ? toCsv(events) : toJson(events));
     return BackupResult.DONE;
   } catch (e) {
     hilog.error(0x0001, TAG, 'export failed: %{public}s', JSON.stringify(e));
